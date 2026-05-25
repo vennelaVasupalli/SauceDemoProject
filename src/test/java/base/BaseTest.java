@@ -1,11 +1,10 @@
 package base;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.annotations.AfterMethod;
@@ -15,7 +14,7 @@ import io.github.bonigarcia.wdm.WebDriverManager;
 
 public class BaseTest {
 
-	public WebDriver driver;
+	public static WebDriver driver;
 
 	@BeforeMethod
 	public void setup() {
@@ -25,11 +24,18 @@ public class BaseTest {
 		ChromeOptions options = new ChromeOptions();
 
 		options.addArguments("--disable-notifications");
+		options.addArguments("--disable-save-password-bubble");
+		options.addArguments("--disable-popup-blocking");
 
-		options.setExperimentalOption("excludeSwitches", new String[] { "enable-automation" });
+		Map<String, Object> prefs = new HashMap<>();
 
-		options.setExperimentalOption("prefs",
-				Map.of("credentials_enable_service", false, "profile.password_manager_enabled", false));
+		prefs.put("credentials_enable_service", false);
+
+		prefs.put("profile.password_manager_enabled", false);
+
+		prefs.put("profile.password_manager_leak_detection", false);
+
+		options.setExperimentalOption("prefs", prefs);
 
 		driver = new ChromeDriver(options);
 
@@ -40,23 +46,11 @@ public class BaseTest {
 		driver.get("https://www.saucedemo.com");
 	}
 
-	public WebDriver getDriver() {
-		return driver;
-	}
-
-	public void clickElement(WebElement element) {
-		try {
-			element.click();
-		} catch (Exception e) {
-			JavascriptExecutor js = (JavascriptExecutor) driver;
-			js.executeScript("arguments[0].click();", element);
-		}
-	}
-
 	@AfterMethod
 	public void tearDown() {
 
 		if (driver != null) {
+
 			driver.quit();
 		}
 	}

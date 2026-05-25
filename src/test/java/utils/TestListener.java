@@ -1,22 +1,30 @@
 package utils;
 
-import org.openqa.selenium.WebDriver;
+import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
+
+import base.BaseTest;
 
 public class TestListener implements ITestListener {
 
 	@Override
 	public void onTestFailure(ITestResult result) {
 
-		Object testClass = result.getInstance();
+		UC_004_ScreenshotUtils.captureScreenshot(BaseTest.driver, result.getName());
 
-		WebDriver driver = ((base.BaseTest) testClass).getDriver();
+		System.out.println("Screenshot captured");
+	}
 
-		String testName = result.getName();
+	@Override
+	public void onStart(ITestContext context) {
 
-		UC_004_ScreenshotUtils.captureScreenshot(driver, testName);
+		System.out.println("Test Started");
+	}
 
-		System.out.println("📸 Screenshot saved for failed test: " + testName);
+	@Override
+	public void onFinish(ITestContext context) {
+
+		System.out.println("Test Finished");
 	}
 }

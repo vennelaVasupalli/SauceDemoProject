@@ -8,18 +8,21 @@ import java.io.IOException;
 
 public class UC_004_ScreenshotUtils {
 
-	public static String captureScreenshot(WebDriver driver, String testName) {
+	public static void captureScreenshot(WebDriver driver, String testName) {
 
-		File src = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+		TakesScreenshot ts = (TakesScreenshot) driver;
 
-		String path = System.getProperty("user.dir") + "/screenshots/" + testName + ".png";
+		File source = ts.getScreenshotAs(OutputType.FILE);
+
+		File destination = new File("./screenshots/" + testName + ".png");
 
 		try {
-			FileUtils.copyFile(src, new File(path));
+
+			FileUtils.copyFile(source, destination);
+
 		} catch (IOException e) {
+
 			e.printStackTrace();
 		}
-
-		return path;
 	}
 }
